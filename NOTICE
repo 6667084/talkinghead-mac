@@ -17,5 +17,9 @@ install.sh downloads, at pinned revisions, and this project then uses at run tim
   metadata declares "Apache-2.0 AND MIT AND CC0-1.0 AND CC-BY-4.0"; read those files before commercial use.
 - MediaPipe Face Landmarker (Apache-2.0), used by upstream for the face crop and here for the lip-sync check.
 
+If those sources are unreachable, install.sh fetches the same commit from https://github.com/6667084/talkinghead
+(an unmodified fork) and the same model files from https://huggingface.co/YCF-AI/talkinghead-mac (an unmodified
+mirror carrying upstream's LICENSE and NOTICE). Neither copy is part of this repository.
+
 At run time thmac/units.py replaces one method of ampixa_talkinghead in memory (the Core ML model loader) to change
 the compute units of the warp network. No upstream file is modified on disk.

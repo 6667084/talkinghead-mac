@@ -38,6 +38,8 @@ cd talkinghead-mac
 
 所有东西都装在这个文件夹里：固定版本的上游源码、一个 Python 3.11 环境、约 590 MB 的模型文件（从 Hugging Face 下载，并按上游的 SHA-256 清单逐个校验，清单本身的摘要固定写在 `install.sh` 里）。不往系统里装任何东西。装完之后渲染不需要联网。
 
+安装脚本先从 Ampixa 获取源码和权重，任何一个拿不到时改用我们保存的副本：保留了固定提交的 [fork](https://github.com/6667084/talkinghead)，以及 Hugging Face 上的原样[权重镜像](https://huggingface.co/YCF-AI/talkinghead-mac)。`./install.sh --mirror` 只用副本。两者都按同一个提交哈希和同一组固定摘要校验（清单、每个权重文件、`LICENSE`、`NOTICE`），摘要没覆盖到的文件会被删掉，所以副本装不进不同的内容。
+
 国内网络可先设置 `HF_ENDPOINT=https://hf-mirror.com`。如果终端里设了 SOCKS 代理（`ALL_PROXY=socks5h://…`），脚本会自动忽略它，因为 `huggingface_hub` 缺少 `socksio` 时会直接报错；HTTP 代理照常生效。
 
 ## 使用

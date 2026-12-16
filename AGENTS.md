@@ -5,12 +5,23 @@ routing note outside this repository; this file is the source of truth for the c
 
 ## What this project is
 
-A wrapper around [Ampixa talkinghead](https://github.com/Ampixa/talkinghead). We do not train, fork or vendor the
-model. `install.sh` fetches upstream source and weights at pinned revisions into git-ignored folders; our code
+A wrapper around [Ampixa talkinghead](https://github.com/Ampixa/talkinghead). We do not train, modify or vendor
+the model. `install.sh` fetches upstream source and weights at pinned revisions into git-ignored folders; our code
 lives in `thmac/`, about 750 lines.
 
+Three public places hold everything needed to rebuild an installation:
+
+| What | Where |
+| --- | --- |
+| Our code and docs | `github.com/6667084/talkinghead-mac` (this repository) |
+| Upstream source at the pinned commit | `github.com/Ampixa/talkinghead`; copy: `github.com/6667084/talkinghead`, tag `talkinghead-mac-pin` |
+| Model weights at the pinned revision | `huggingface.co/ampixa/talkinghead`; copy: `huggingface.co/YCF-AI/talkinghead-mac` |
+
+The copies are unmodified and exist only so the pinned versions survive upstream changes. Never edit them:
+change this repository instead.
+
 ```
-install.sh                pinned clone + Python 3.11 env + weights with checksum verification
+install.sh                pinned source + Python 3.11 env + weights with checksum verification; falls back to our copies
 bin/talkinghead.sh        the only entry point for rendering: render (default), --bench, --lipcheck
 thmac/units.py            measures Core ML compute units for the warp network, caches the choice, patches the loader in memory
 thmac/render.py           source/audio -> mp4: 25 fps resample, render lock, verify, atomic publish, JSON result
@@ -62,15 +73,39 @@ that stays open; it cannot tell you the speech looks right.
    `~/.cache/talkinghead-mac/jobs/<job_id>.json`, after checking it with `ps -p <pid>`.
 8. **README.md and README.zh-CN.md, and the two benchmark files, change together.**
 
+## Rebuilding on a new or repaired machine
+
+Needs Apple silicon macOS, `git` and [`uv`](https://docs.astral.sh/uv/). Nothing from the old machine is required.
+
+```sh
+git clone https://github.com/6667084/talkinghead-mac.git && cd talkinghead-mac
+./install.sh --full            # add --mirror if Ampixa's repositories are gone; it also happens automatically
+bin/talkinghead.sh --bench     # measures this machine and caches the compute-unit choice
+uv run python -m unittest tests.test_mcp
+```
+
+Then register the MCP server with each agent, replacing `<dir>` with the absolute path of the clone:
+
+```sh
+claude mcp add media-avatar -- uv --directory <dir> run python -m thmac.mcp_server      # Claude Code
+codex mcp add media-avatar -- uv --directory <dir> run python -m thmac.mcp_server       # Codex
+```
+
+Other clients take the same command in their MCP settings. Call the `doctor` tool to confirm; every check
+should be `ok`. Not restored, and not needed: `~/.cache/talkinghead-mac/` (rebuilt on first use) and old renders.
+
 ## Updating upstream
 
 1. Read upstream's changelog. Look for changes to `renderers.py` (`_CoreMLModel`, `CoreMLRenderer`): that is the
    one place we patch. If upstream starts choosing warp units itself, delete our patch rather than stacking on it.
-2. Change `COMMIT` and, if the weights moved, `HF_REVISION` and `MANIFEST_SHA256` (`shasum -a 256 MANIFEST.json`, taken
+2. Change `COMMIT` and, if the weights moved, `HF_REVISION`, `MANIFEST_SHA256`, `LICENSE_SHA256` and `NOTICE_SHA256` (`shasum -a 256`, taken
    from huggingface.co itself, not a mirror) in `install.sh`. Upstream pins its weights revision in
    `ampixa_talkinghead/weights.py`; the two must match.
-3. Run `./install.sh` in a fresh clone, then the checks above, then section 1–3 of the benchmarks.
-4. Update the versions in `docs/benchmarks*.md` and bump `VERSION` in the MCP server.
+3. Refresh our copies, then pin them: sync the fork and move its tag (`git push --force <fork> <new commit>:refs/tags/talkinghead-mac-pin`),
+   upload the new weight folders, `MANIFEST.json`, `LICENSE` and `NOTICE` to the Hugging Face mirror unchanged
+   (keep the original model card as `README.upstream.md`), and set `MIRROR_HF_REVISION` to the new mirror commit.
+4. Run `./install.sh` and `./install.sh --mirror` in fresh clones, then the checks above, then section 1–3 of the benchmarks.
+5. Update the versions in `docs/benchmarks*.md` and on the mirror's model card, and bump `VERSION` in the MCP server.
 
 ## Known problems worth working on
 

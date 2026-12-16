@@ -43,6 +43,12 @@ Everything lands inside the folder: the pinned upstream source, a Python 3.11 en
 model files from Hugging Face, checked file by file against upstream's SHA-256 manifest, whose own digest is pinned in `install.sh`. Nothing is installed system-wide.
 After that, rendering needs no network.
 
+The installer takes the source and weights from Ampixa. If either is unreachable it falls back to our copies:
+a [fork](https://github.com/6667084/talkinghead) that keeps the pinned commit, and an unmodified
+[weights mirror](https://huggingface.co/YCF-AI/talkinghead-mac) on Hugging Face. `./install.sh --mirror` uses
+only the copies. Both are checked against the same commit hash and the same pinned digests (manifest, every weight file,
+`LICENSE`, `NOTICE`), and files those digests do not cover are deleted, so a copy cannot install different content.
+
 ## Use
 
 ```sh
