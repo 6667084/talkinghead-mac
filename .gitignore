@@ -1,0 +1,11 @@
+# created by install.sh
+/talkinghead/
+/talkinghead-env/
+/weights/
+/.venv/
+# local test media and renders (third-party footage, not redistributable)
+/评测/
+/.install-test/
+__pycache__/
+*.pyc
+.DS_Store

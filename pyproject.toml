@@ -1,0 +1,13 @@
+[project]
+name = "talkinghead-mac"
+version = "0.1.0"
+description = "Local talking-head avatars on Apple silicon: per-machine Core ML tuning, CLI, MCP server and lip-sync checks for Ampixa talkinghead."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+# Only the MCP server runs in this environment. Rendering runs in talkinghead-env/ (created by install.sh),
+# which holds ampixa-talkinghead and its Core ML / ONNX Runtime stack.
+dependencies = ["mcp>=2.3.0"]
+
+[tool.uv]
+package = false

@@ -1,0 +1,21 @@
+talkinghead-mac
+Copyright 2026 the talkinghead-mac contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository contains only its own code: a per-machine Core ML compute-unit selector, a render wrapper, an MCP
+server, a lip-sync check and an installer. It contains no model weights and no source code from the projects below.
+
+install.sh downloads, at pinned revisions, and this project then uses at run time:
+
+- ampixa-talkinghead (https://github.com/Ampixa/talkinghead), Apache-2.0, Copyright 2026 Ampixa.
+  A modified derivative of Ditto (https://github.com/antgroup/ditto-talkinghead, Apache-2.0), with components from
+  LivePortrait (MIT), S2G-MDDiffusion (MIT), rotary-embedding-torch (MIT) and ConvNeXt-V2 (MIT, code only).
+  Its own LICENSE and NOTICE are installed with it under talkinghead/.
+- The ampixa/talkinghead model files (https://huggingface.co/ampixa/talkinghead), distributed by Ampixa under the
+  terms in the LICENSE and NOTICE shipped with them (installed under weights/talkinghead/). Upstream's package
+  metadata declares "Apache-2.0 AND MIT AND CC0-1.0 AND CC-BY-4.0"; read those files before commercial use.
+- MediaPipe Face Landmarker (Apache-2.0), used by upstream for the face crop and here for the lip-sync check.
+
+At run time thmac/units.py replaces one method of ampixa_talkinghead in memory (the Core ML model loader) to change
+the compute units of the warp network. No upstream file is modified on disk.
